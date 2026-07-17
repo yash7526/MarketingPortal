@@ -33,7 +33,6 @@ export default function DashboardPage() {
   };
 
   const activeUsers = users.filter((u) => u.status === 'Active').length;
-  const uploadedAssets = assets.filter((a) => a.filename);
   const categoryCount = new Set(assets.map((a) => a.category).filter(Boolean)).size;
 
   if (loading) return <LoadingState />;
@@ -59,14 +58,14 @@ export default function DashboardPage() {
         <h2 style={s.cardH2}>Recently published</h2>
         <p style={s.cardSub}>Assets added to the catalogue by administrators.</p>
         <div style={s.listWrap}>
-          {uploadedAssets.length === 0 ? (
+          {assets.length === 0 ? (
             <AdminRow
               icon={<FolderIcon />}
               title="No assets uploaded yet"
               copy='Click "Add asset" above to publish your first asset.'
             />
           ) : (
-            uploadedAssets.slice(0, 5).map((asset) => (
+            assets.slice(0, 5).map((asset) => (
               <AdminRow
                 key={asset.id}
                 icon={<FileIcon />}
