@@ -311,7 +311,7 @@ const s = {
     display: 'grid', placeItems: 'center', cursor: 'pointer', flexShrink: 0,
   },
   eyebrow: {
-    font: "600 9.5px 'Courier New', monospace", letterSpacing: '0.1em',
+    font: "600 9.5px 'Satoshi', sans-serif", letterSpacing: '0.1em',
     color: '#9aa4ae', margin: '0 0 3px', textTransform: 'uppercase',
   },
   title: {
@@ -345,7 +345,7 @@ const s = {
   placeholder: { textAlign: 'center' },
   placeholderBadge: {
     display: 'inline-block', background: 'rgba(255,255,255,0.1)', color: '#fff',
-    borderRadius: 8, font: "700 26px 'Courier New', monospace", letterSpacing: '0.05em', padding: '16px 26px',
+    borderRadius: 8, font: "700 26px 'Satoshi', sans-serif", letterSpacing: '0.05em', padding: '16px 26px',
   },
   spinner: {
     width: 34, height: 34, border: '3px solid rgba(255,255,255,0.15)',

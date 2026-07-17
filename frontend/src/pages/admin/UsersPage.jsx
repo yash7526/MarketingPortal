@@ -433,7 +433,7 @@ const s = {
     textAlign: 'center',
   },
   eyebrow: {
-    font: "600 10px 'Courier New', monospace",
+    font: "600 10px 'Satoshi', sans-serif",
     letterSpacing: '0.1em',
     color: '#8a98a6',
     margin: '0 0 6px',

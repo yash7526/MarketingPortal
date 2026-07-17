@@ -126,7 +126,7 @@ const styles = {
     padding: '6px 9px',
   },
   eyebrow: {
-    font: '500 10px "Courier New", monospace',
+    font: '500 10px "Satoshi", sans-serif',
     letterSpacing: '0.1em',
     color: '#aab5bd',
     margin: '0 0 14px',

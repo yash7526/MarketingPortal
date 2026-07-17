@@ -235,7 +235,7 @@ const s = {
     flexShrink: 0,
   },
   eyebrow: {
-    font: "500 10px 'Courier New', monospace",
+    font: "500 10px 'Satoshi', sans-serif",
     letterSpacing: '0.09em',
     color: '#9198a2',
     margin: '0 0 4px',

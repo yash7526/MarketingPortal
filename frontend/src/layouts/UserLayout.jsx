@@ -194,7 +194,7 @@ const s = {
   brand: { height: 40, margin: '0 8px 26px', display: 'flex', alignItems: 'center' },
   brandLogo: { height: 32, width: 'auto', objectFit: 'contain', display: 'block' },
   navLabel: {
-    font: "600 9.5px 'Courier New', monospace",
+    font: "600 9.5px 'Satoshi', sans-serif",
     color: '#b0b8c1',
     letterSpacing: '0.1em',
     margin: '20px 10px 6px',
@@ -289,7 +289,7 @@ const s = {
   },
   kbd: {
     background: '#f4f5f6', borderRadius: 5, padding: '3px 6px',
-    color: '#9198a2', font: "10px 'Courier New', monospace", whiteSpace: 'nowrap',
+    color: '#9198a2', font: "10px 'Satoshi', sans-serif", whiteSpace: 'nowrap',
   },
   helpBtn: {
     marginLeft: 'auto', border: 0, background: 'transparent',

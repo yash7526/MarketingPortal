@@ -286,7 +286,7 @@ const s = {
     transition: 'background 0.15s',
   },
   eyebrowLabel: {
-    font: "600 9.5px 'Courier New', monospace",
+    font: "600 9.5px 'Satoshi', sans-serif",
     letterSpacing: '0.1em', color: '#b0b8c1',
     margin: '0 10px 8px', textTransform: 'uppercase',
     whiteSpace: 'nowrap',
@@ -317,7 +317,7 @@ const s = {
   },
   topbarLeft: { display: 'flex', flexDirection: 'column' },
   eyebrow: {
-    font: "600 9.5px 'Courier New', monospace",
+    font: "600 9.5px 'Satoshi', sans-serif",
     letterSpacing: '0.1em', color: '#9198a2', margin: '0 0 3px', textTransform: 'uppercase',
   },
   pageTitle: { fontSize: 20, letterSpacing: -0.7, margin: 0, fontWeight: 600 },

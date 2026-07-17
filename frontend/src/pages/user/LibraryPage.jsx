@@ -340,7 +340,7 @@ function catTone(category) {
 
 const s = {
   header:  { marginBottom: 24 },
-  eyebrow: { font: "600 9.5px 'Courier New', monospace", letterSpacing: '0.1em', color: '#9198a2', margin: '0 0 8px', textTransform: 'uppercase' },
+  eyebrow: { font: "600 9.5px 'Satoshi', sans-serif", letterSpacing: '0.1em', color: '#9198a2', margin: '0 0 8px', textTransform: 'uppercase' },
   h1:      { margin: 0, fontSize: 30, letterSpacing: -1.2, fontWeight: 600 },
   searchWrap: {
     display: 'flex', alignItems: 'center', gap: 10,
@@ -417,7 +417,7 @@ const s = {
   fileBadge: {
     position: 'absolute', left: 9, bottom: 9,
     background: 'rgba(25,30,37,0.75)', color: '#fff',
-    borderRadius: 5, font: "9px 'Courier New', monospace",
+    borderRadius: 5, font: "9px 'Satoshi', sans-serif",
     letterSpacing: '0.06em', padding: '4px 7px',
   },
   previewBtn: {

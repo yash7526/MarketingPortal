@@ -145,7 +145,7 @@ export default function HomePage() {
               <CatSvg cat={cat.cat} />
             </div>
             <div>
-              <span style={{ font: "500 10px 'DM Mono', monospace", opacity: 0.6 }}>
+              <span style={{ font: "500 10px 'Satoshi', sans-serif", opacity: 0.6 }}>
                 {assetCounts[cat.cat]}
               </span>
               <h3 style={{ ...s.catH3, ...(cat.size === 'large' ? { fontSize: 30 } : {}) }}>
@@ -307,7 +307,7 @@ const s = {
     marginBottom: 32,
   },
   eyebrow: {
-    font: "500 10px 'DM Mono', monospace",
+    font: "500 10px 'Satoshi', sans-serif",
     letterSpacing: '0.09em',
     color: '#9198a2',
     margin: '0 0 11px',
@@ -329,7 +329,7 @@ const s = {
   welcomeMeta: {
     textAlign: 'right',
     color: '#9ba1aa',
-    font: "10px 'DM Mono', monospace",
+    font: "10px 'Satoshi', sans-serif",
     letterSpacing: '0.08em',
   },
   metaStrong: { color: '#4d5561', display: 'block', font: "500 11px 'Satoshi', sans-serif", marginTop: 6, letterSpacing: 0 },
@@ -469,7 +469,7 @@ const s = {
     background: 'rgba(27,32,38,0.8)',
     color: '#fff',
     borderRadius: 5,
-    font: "9px 'DM Mono', monospace",
+    font: "9px 'Satoshi', sans-serif",
     letterSpacing: '0.06em',
     padding: '5px 7px',
   },

@@ -737,7 +737,7 @@ const s = {
     border: 0, background: 'none', cursor: 'pointer', color: '#9aa4ae',
     fontSize: 17, lineHeight: 1, padding: 0, flexShrink: 0,
   },
-  eyebrow: { font: "600 9.5px 'Courier New', monospace", letterSpacing: '0.1em', color: '#9198a2', margin: '0 0 4px', textTransform: 'uppercase' },
+  eyebrow: { font: "600 9.5px 'Satoshi', sans-serif", letterSpacing: '0.1em', color: '#9198a2', margin: '0 0 4px', textTransform: 'uppercase' },
   h1: { fontSize: 22, letterSpacing: -0.7, margin: 0, fontWeight: 600 },
   primaryBtn: {
     background: '#1b3a62', color: '#fff', border: 0, borderRadius: 8,

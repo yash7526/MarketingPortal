@@ -224,7 +224,7 @@ function FolderIcon() {
 
 const s = {
   header: { marginBottom: 24, maxWidth: 680 },
-  eyebrow: { font: "600 9.5px 'Courier New', monospace", letterSpacing: '0.1em', color: '#9198a2', margin: '0 0 4px', textTransform: 'uppercase' },
+  eyebrow: { font: "600 9.5px 'Satoshi', sans-serif", letterSpacing: '0.1em', color: '#9198a2', margin: '0 0 4px', textTransform: 'uppercase' },
   h1: { fontSize: 22, letterSpacing: -0.7, margin: '0 0 8px', fontWeight: 600 },
   sub: { fontSize: 12.5, color: '#74808b', margin: 0, lineHeight: 1.6 },
   errorBanner: {

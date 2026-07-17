@@ -72,7 +72,7 @@ img { max-width: 100%; }
 
 /* ── Utility classes ─────────────────────────────── */
 .eyebrow {
-  font: 600 10px 'Courier New', monospace;
+  font: 600 10px 'Satoshi', sans-serif;
   letter-spacing: 0.1em;
   color: #8a98a6;
   margin: 0 0 8px;
@@ -228,7 +228,7 @@ img { max-width: 100%; }
   .admin-assets-table td:first-child { border-top: 0; }
   .admin-assets-table td[data-label]:not([data-label=""])::before {
     content: attr(data-label); flex-shrink: 0; text-align: left;
-    font: 600 10px 'Courier New', monospace; letter-spacing: 0.05em;
+    font: 600 10px 'Satoshi', sans-serif; letter-spacing: 0.05em;
     text-transform: uppercase; color: #9198a6;
   }
   .admin-assets-table td[data-label=""] { justify-content: flex-end; }
