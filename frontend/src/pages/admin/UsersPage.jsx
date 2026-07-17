@@ -131,7 +131,7 @@ export default function UsersPage() {
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <span style={{ fontSize: 12, color: '#74808b' }}>{filtered.length} users</span>
           <button style={s.primaryBtn} onClick={openAddModal}>
-            <PlusUserIcon /> Add user
+            <PlusUserIcon /> <span className="hide-mobile">Add user</span>
           </button>
         </div>
       </div>
@@ -146,12 +146,12 @@ export default function UsersPage() {
           </p>
         </div>
       ) : (
-        <div style={s.tableWrap}>
-          <table style={s.table}>
+        <div className="admin-table-wrap" style={s.tableWrap}>
+          <table className="admin-assets-table" style={s.table}>
             <thead>
               <tr>
                 <th style={s.th}>NAME / EMAIL</th>
-                <th style={s.th}>TEAM</th>
+                <th style={s.th} className="hide-mobile">TEAM</th>
                 <th style={s.th}>ROLE</th>
                 <th style={s.th}>STATUS</th>
                 <th style={s.th}></th>
@@ -169,11 +169,11 @@ export default function UsersPage() {
                       </div>
                     </div>
                   </td>
-                  <td style={s.td}>{user.team || '—'}</td>
-                  <td style={s.td}>
-                    <span style={{ fontSize: 12 }}>{user.role}</span>
+                  <td style={s.td} className="hide-mobile" data-label="Team">{user.team || '—'}</td>
+                  <td style={s.td} data-label="Role">
+                    <span style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{user.role}</span>
                   </td>
-                  <td style={s.td}>
+                  <td style={s.td} data-label="Status">
                     <span style={{
                       ...s.badge,
                       ...(user.status === 'Active' ? s.badgeGreen : s.badgeRed),
@@ -181,7 +181,7 @@ export default function UsersPage() {
                       {user.status?.toUpperCase() || 'ACTIVE'}
                     </span>
                   </td>
-                  <td style={{ ...s.td, textAlign: 'right' }}>
+                  <td style={{ ...s.td, textAlign: 'right' }} data-label="">
                     <button style={s.editBtn} onClick={() => openEditModal(user)}>
                       Edit
                     </button>
@@ -196,7 +196,7 @@ export default function UsersPage() {
       {/* Add / Edit modal */}
       {modalOpen && (
         <div style={s.modalBackdrop} onClick={() => setModalOpen(false)}>
-          <div style={s.modalCard} onClick={(e) => e.stopPropagation()}>
+          <div className="admin-modal-card" style={s.modalCard} onClick={(e) => e.stopPropagation()}>
             <button style={s.modalClose} onClick={() => setModalOpen(false)}>×</button>
             <p style={s.eyebrow}>USERS &amp; ACCESS</p>
             <h2 style={s.modalH2}>{editUser ? 'Edit user' : 'Add user'}</h2>
@@ -335,6 +335,7 @@ const s = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
     marginBottom: 20,
     gap: 12,
   },
@@ -375,7 +376,7 @@ const s = {
     borderRadius: 12,
     overflowX: 'auto',
   },
-  table: { width: '100%', minWidth: 640, borderCollapse: 'collapse' },
+  table: { width: '100%', borderCollapse: 'collapse' },
   th: {
     textAlign: 'left',
     background: '#fafbfd',
@@ -410,6 +411,7 @@ const s = {
     fontWeight: 700,
     background: '#fff8e6',
     color: '#9b6b0e',
+    whiteSpace: 'nowrap',
   },
   badgeGreen: { background: '#e6f3ec', color: '#26704d' },
   badgeRed:   { background: '#fdf0f0', color: '#ba3737' },

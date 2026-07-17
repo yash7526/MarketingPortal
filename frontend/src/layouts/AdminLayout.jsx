@@ -124,7 +124,7 @@ export default function AdminLayout() {
       {/* ── Main content ────────────────────────────────── */}
       <div style={{ ...s.mainWrap, marginLeft: mainOffset, transition: 'margin-left 0.22s ease' }}>
         {/* Topbar */}
-        <header style={s.topbar}>
+        <header className="admin-topbar" style={s.topbar}>
           {/* Hamburger — mobile only */}
           {mobile && (
             <button style={s.menuBtn} onClick={() => setMobileOpen(true)} aria-label="Open menu">
@@ -138,12 +138,18 @@ export default function AdminLayout() {
           </div>
 
           <div style={s.topbarRight}>
-            {(isAssets || isFolders || isUsers) && (
-              <div style={s.searchWrap}>
+            {/* Assets and Users each have their own search box + "Add"
+                button right in the page content — showing them again here
+                too was duplicate UI that also crowded this bar on narrow
+                screens. Folders has neither of its own, so it still uses
+                these shared ones. Dashboard has no assets table of its own,
+                so it keeps a quick "Add asset" shortcut here. */}
+            {isFolders && (
+              <div className="admin-search-wrap" style={s.searchWrap}>
                 <SearchIcon />
                 <input
                   style={s.searchInput}
-                  placeholder={isAssets ? 'Search assets…' : isFolders ? 'Search folders…' : 'Search users…'}
+                  placeholder="Search folders…"
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
@@ -160,33 +166,19 @@ export default function AdminLayout() {
               </div>
             )}
 
-            {(isAssets || isDash) && (
+            {isDash && (
               <button
                 style={s.primaryBtn}
-                onClick={() => {
-                  // The upload modal only exists on the Assets page — from
-                  // the Dashboard, navigate there and ask it to open once mounted.
-                  if (isDash) navigate('/admin/assets', { state: { openAdd: true } });
-                  else document.dispatchEvent(new CustomEvent('admin:openAddAsset'));
-                }}
+                onClick={() => navigate('/admin/assets', { state: { openAdd: true } })}
               >
                 <PlusIcon />
                 <span className="hide-mobile">Add asset</span>
               </button>
             )}
-            {isUsers && (
-              <button
-                style={s.primaryBtn}
-                onClick={() => document.dispatchEvent(new CustomEvent('admin:openAddUser'))}
-              >
-                <UserPlusIcon />
-                <span className="hide-mobile">Add user</span>
-              </button>
-            )}
           </div>
         </header>
 
-        <div style={s.content}>
+        <div className="admin-content" style={s.content}>
           <Outlet />
         </div>
       </div>
@@ -248,11 +240,6 @@ const SearchIcon    = () => (
 const PlusIcon      = () => (
   <svg width={14} height={14} fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" strokeLinecap="round">
     <path d="M12 5v14M5 12h14" />
-  </svg>
-);
-const UserPlusIcon  = () => (
-  <svg width={15} height={15} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM22 11v6M19 14h6" />
   </svg>
 );
 const HamburgerIcon = () => (
@@ -321,7 +308,7 @@ const s = {
     padding: '14px 28px', minHeight: 72,
     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
     gap: 16, position: 'sticky', top: 0, zIndex: 40,
-    flexWrap: 'wrap',
+    flexWrap: 'wrap', maxWidth: '100%',
   },
   menuBtn: {
     border: 0, background: 'transparent', cursor: 'pointer',

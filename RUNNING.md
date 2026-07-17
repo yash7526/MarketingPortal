@@ -55,6 +55,6 @@ Outputs static files to `frontend/dist/` — serve that folder with any static h
 
 ---
 
-### Note on the other folders in this repo
+### Note on `legacy/`
 
-`admin-panel/`, `user-panel/`, and `login/` are an older, separate vanilla-JS version of the portal that predates the React app above and talks to the same backend. They still work (open `login/index.html` directly in a browser once the backend is running), but they're not the actively developed version — the React app in `frontend/` is. Ignore them unless you specifically need the legacy version.
+`legacy/admin-panel/`, `legacy/user-panel/`, and `legacy/login/` are an older, separate vanilla-JS version of the portal that predates the React app above and talks to the same backend. They still work (open `legacy/login/index.html` directly in a browser once the backend is running), but they're not the actively developed version — the React app in `frontend/` is. Ignore them unless you specifically need the legacy version.

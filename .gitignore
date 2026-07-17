@@ -12,6 +12,9 @@ backend/uploads/
 frontend/dist/
 frontend/.env
 
+# Debug/dev-server output (redirected stdout/stderr from ad-hoc local runs)
+*.log
+
 # Editor / OS
 .DS_Store
 Thumbs.db

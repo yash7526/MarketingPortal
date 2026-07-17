@@ -1,8 +1,0 @@
-[db] Connected to portal.db
-[db] Migrated: added assets.folder_id
-[db] Schema ready.
-
-  Inverted Energy Portal — Backend
-  Listening on http://localhost:3001
-  Health: http://localhost:3001/api/health
-

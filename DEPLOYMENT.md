@@ -1,10 +1,59 @@
 # Deploying to a server
 
-`RUNNING.md` covers running everything locally. This covers putting it on an actual server — a VPS, a company server, whatever you've got — reachable by a real domain instead of `localhost`.
+`RUNNING.md` covers running everything locally. This covers putting it somewhere reachable by a real domain instead of `localhost`.
 
-The shape of it: the **backend** is a long-running Node process that needs to stay up, and the **frontend** is a folder of static files (HTML/CSS/JS) that any web server can serve. They can live on the same machine or different ones, as long as the frontend knows the backend's URL.
+The shape of it: the **backend** is a long-running Node process that needs to stay up, plus a persistent disk (it writes to a SQLite file and an uploads folder — an ephemeral filesystem will silently lose your database and every uploaded asset on the next deploy). The **frontend** is just a folder of static files after `npm run build`. They can live on the same machine or different platforms entirely, as long as the frontend knows the backend's URL.
 
-## 1 — Get the code onto the server
+Two paths below: **managed platforms** (fastest, no server admin) or **your own VPS** (more control, one bill instead of two).
+
+---
+
+## Option A — Managed platforms (Render + Vercel)
+
+This is the quickest path if you don't want to administer a server yourself. Backend goes on **Render** (supports a persistent disk, unlike pure-serverless platforms); frontend goes on **Vercel**. Railway or Fly.io work the same way as Render if you prefer one of those instead — same idea, different dashboard.
+
+### Backend → Render
+
+1. Push this repo to GitHub (Render deploys from a git repo).
+2. On [render.com](https://render.com): **New → Web Service**, connect the repo.
+3. Configure:
+   - **Root directory**: `backend`
+   - **Build command**: `npm install`
+   - **Start command**: `node server.js`
+   - **Instance type**: the free tier works for testing (it sleeps when idle, so the first request after a while is slow — pick a paid tier if that matters)
+4. **Add a persistent disk** (Render → your service → Disks → Add Disk): mount path `/opt/render/project/src/backend`, at least 1 GB. Without this step the database and uploads vanish on every redeploy.
+5. Environment variables (Render → Environment):
+   ```
+   JWT_SECRET=<generate one: openssl rand -hex 32>
+   ALLOWED_ORIGINS=https://your-app.vercel.app
+   ```
+   (Come back and update `ALLOWED_ORIGINS` once you know your actual Vercel URL from the next step.)
+6. Deploy. Render gives you a URL like `https://inverted-backend.onrender.com`. Confirm it works: `https://inverted-backend.onrender.com/api/health`.
+
+### Frontend → Vercel
+
+1. On [vercel.com](https://vercel.com): **Add New → Project**, import the same repo.
+2. Configure:
+   - **Root directory**: `frontend`
+   - **Framework preset**: Vite (auto-detected)
+   - **Build command**: `npm run build` · **Output directory**: `dist`
+3. Environment variable:
+   ```
+   VITE_API_URL=https://inverted-backend.onrender.com/api
+   ```
+   (use your actual Render URL from above)
+4. Deploy. Vercel gives you a URL like `https://your-app.vercel.app` — **that's your shareable link.**
+5. Go back to Render and set `ALLOWED_ORIGINS` to this exact Vercel URL (no trailing slash), then redeploy the backend so CORS accepts requests from it.
+
+Both platforms auto-redeploy on every `git push` after this initial setup.
+
+---
+
+## Option B — Your own server (VPS)
+
+Use this if you'd rather run everything yourself on a DigitalOcean/Hetzner/EC2/home box — one place, one bill, full control over both pieces.
+
+### 1 — Get the code onto the server
 
 ```bash
 git clone <your-repo-url>
@@ -13,7 +62,7 @@ cd "Marketing Portal/Kiro/V3.1.1(with backend)"
 
 (Or `scp`/`rsync` the folder over if you're not using git on the server.)
 
-## 2 — Backend
+### 2 — Backend
 
 ```bash
 cd backend
@@ -43,7 +92,7 @@ pm2 startup   # prints a command to run once, so pm2 survives a reboot
 
 **Data persistence:** `backend/portal.db` (the SQLite database) and `backend/uploads/` (uploaded files) live on local disk. Back them up, and if you ever move to a container/serverless platform, mount both as persistent volumes — an ephemeral filesystem will silently lose every asset and account on redeploy.
 
-## 3 — Frontend
+### 3 — Frontend
 
 Build it on the server (or build locally and upload `dist/` — either works):
 
@@ -58,7 +107,7 @@ This produces static files in `frontend/dist/`. `VITE_API_URL` must point at whe
 
 Serve `frontend/dist/` with any static file server — nginx, Apache, Caddy, or a static host (Netlify/Vercel/S3+CloudFront/GitHub Pages) if you're deploying frontend and backend separately.
 
-## 4 — Put nginx in front (recommended)
+### 4 — Put nginx in front (recommended)
 
 Running Node directly on port 80/443 works but isn't great practice. A reverse proxy gets you HTTPS (via [Certbot](https://certbot.eff.org/)) and lets one domain serve both the static frontend and the API:
 
@@ -90,13 +139,13 @@ With this setup, the frontend's `VITE_API_URL` becomes `https://your-domain.com/
 
 Run `sudo certbot --nginx -d your-domain.com` afterward to get HTTPS for free.
 
-## 5 — Verify
+### 5 — Verify
 
 - `curl https://your-domain.com/api/health` → `{"status":"ok",...}`
 - Open `https://your-domain.com` in a browser, log in with the seeded accounts (see `RUNNING.md`)
 - **Change the seeded passwords** (or delete those accounts and create real ones) before letting anyone else near it — `admin123`/`inverted123` are dev-only defaults.
 
-## Updating after a deploy
+### Updating after a deploy
 
 ```bash
 git pull

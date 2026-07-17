@@ -1,62 +1,48 @@
 # Inverted Energy Marketing Portal
 
-A marketing resource portal with a Node.js/Express backend, SQLite database, and JWT authentication.
+A marketing resource portal — Node.js/Express + SQLite backend, React (Vite) frontend, JWT authentication. Admins manage an asset catalogue (with folders, bulk upload) and user accounts; everyone else browses/downloads assets from a workspace library.
 
 ---
 
 ## Quick start
 
-### 1 — Install backend dependencies
-
 ```bash
-cd backend
-npm install
+cd backend && npm install && node server.js     # terminal 1 — http://localhost:3001
+cd frontend && npm install && npm run dev       # terminal 2 — http://localhost:5173
 ```
 
-### 2 — Start the backend server
+| Role  | Email | Password |
+|---|---|---|
+| Administrator | `admin@inverted.in` | `admin123` |
+| Team member | `user@inverted.in` | `inverted123` |
 
-```bash
-node server.js
-# or, for auto-restart on changes:
-npm run dev
-```
-
-The server starts on **http://localhost:3001**.
-On first run it creates `backend/portal.db` and seeds the default users and asset catalogue.
-
-### 3 — Open the portal
-
-Open **`login/index.html`** in your browser (double-click the file, or serve the project root with any static server).
-
-| Role          | Email                | Password     | Destination              |
-|---------------|----------------------|--------------|--------------------------|
-| Team member   | user@inverted.in     | inverted123  | `user-panel/index.html`  |
-| Administrator | admin@inverted.in    | admin123     | `admin-panel/index.html` |
-
-> The backend **must be running** before you open the login page.
+Full walkthrough (env vars, production build): **[RUNNING.md](RUNNING.md)**. Putting it on a real server (Render/Vercel or your own VPS): **[DEPLOYMENT.md](DEPLOYMENT.md)**.
 
 ---
 
 ## Project structure
 
 ```
-├── login/              Shared entry point (login page + auth module)
-├── user-panel/         End-user workspace: browse assets, profile, settings
-├── admin-panel/        Admin portal: manage assets and users
-├── assets/             Shared logo and static images
-└── backend/
-    ├── server.js       Express app entry point (port 3001)
-    ├── db.js           SQLite schema + seed data
-    ├── portal.db       Database file (created on first run, git-ignored)
-    ├── uploads/        Uploaded asset files (git-ignored)
-    ├── .env            Environment variables (copy from .env.example)
-    ├── middleware/
-    │   └── auth.js     JWT verification middleware
-    └── routes/
-        ├── auth.js     POST /api/login, POST /api/logout, GET /api/me
-        ├── users.js    GET/POST/PUT/DELETE /api/users  (admin only)
-        ├── assets.js   GET/POST/DELETE /api/assets + file download
-        └── profile.js  GET/PUT /api/profile, PUT /api/profile/password
+├── frontend/            React (Vite) app — the active frontend
+│   └── src/
+│       ├── pages/admin/   Dashboard, Asset catalogue, Folders, Users
+│       ├── pages/user/    Home, Asset library, Profile
+│       └── layouts/       Admin + user shell (sidebar, topbar)
+├── backend/
+│   ├── server.js        Express app entry point (port 3001)
+│   ├── db.js            SQLite schema + seed data
+│   ├── portal.db        Database file (created on first run, git-ignored)
+│   ├── uploads/          Uploaded asset files (git-ignored)
+│   ├── .env              Environment variables (copy from .env.example)
+│   ├── middleware/
+│   │   └── auth.js        JWT verification middleware
+│   └── routes/
+│       ├── auth.js        POST /api/login, POST /api/logout, GET /api/me
+│       ├── users.js       GET/POST/PUT/DELETE /api/users  (admin only)
+│       ├── assets.js      GET/POST/PUT/DELETE /api/assets, /api/assets/bulk, file download
+│       ├── folders.js     GET/POST/PUT/DELETE /api/folders (admin only, except GET)
+│       └── profile.js     GET/PUT /api/profile, PUT /api/profile/password
+└── legacy/               Superseded vanilla-JS version of the portal — see RUNNING.md
 ```
 
 ---
@@ -87,37 +73,54 @@ All endpoints are prefixed with `http://localhost:3001`.
 ### Assets
 
 | Method | Path                | Auth  | Notes                                    |
-|--------|---------------------|-------|------------------------------------------|
-| GET    | /api/assets         | JWT   | Optional `?category=` `?q=` query params |
+|--------|---------------------|-------|-------------------------------------------|
+| GET    | /api/assets         | JWT   | Optional `?category=` `?q=` `?folder_id=` query params |
 | GET    | /api/assets/:id     | JWT   | Single asset metadata                    |
 | GET    | /api/assets/:id/file| JWT   | Download the uploaded file               |
-| POST   | /api/assets         | Admin | `multipart/form-data`: title, category, keywords, file |
+| POST   | /api/assets         | Admin | `multipart/form-data`: title, category, keywords, folder_id, file |
+| PUT    | /api/assets/:id     | Admin | Same fields as POST, all optional; replaces the file if a new one is sent |
 | DELETE | /api/assets/:id     | Admin | Also deletes the file from disk          |
+| POST   | /api/assets/bulk    | Admin | `multipart/form-data`: category, folder_id, `meta` (JSON array of `{title, keywords}`), `files` (repeated) — publishes many assets sharing one category/folder in one request |
+
+### Folders (nest inside a category, e.g. an event's photos)
+
+| Method | Path             | Auth  | Body (JSON)              | Notes |
+|--------|------------------|-------|---------------------------|-------|
+| GET    | /api/folders     | JWT   | —, optional `?category=` | Includes `asset_count` per folder |
+| POST   | /api/folders     | Admin | `{ name, category }`     | |
+| PUT    | /api/folders/:id | Admin | `{ name }`                | Rename |
+| DELETE | /api/folders/:id | Admin | —                          | Unfiles its assets (sets `folder_id` to null) rather than deleting them |
 
 ### Profile
 
 | Method | Path                    | Body (JSON)                             |
 |--------|-------------------------|-----------------------------------------|
 | GET    | /api/profile            | —                                       |
-| PUT    | /api/profile            | `{ name, role, team }`                  |
+| PUT    | /api/profile            | `{ name }` — role/team are admin-managed, see `PUT /api/users/:id` |
 | PUT    | /api/profile/password   | `{ currentPassword, newPassword }`      |
 
 ---
 
 ## Environment variables
 
-| Variable     | Default                                        | Description                     |
-|--------------|------------------------------------------------|---------------------------------|
-| `PORT`       | `3001`                                         | Port the backend listens on     |
-| `JWT_SECRET` | `inverted-portal-secret-change-in-production`  | Secret used to sign JWTs        |
+Backend (`backend/.env`, copy from `.env.example`):
 
-Copy `backend/.env.example` to `backend/.env` and set a strong `JWT_SECRET` for any environment beyond local dev.
+| Variable          | Default                                        | Description                                        |
+|-------------------|-------------------------------------------------|-----------------------------------------------------|
+| `PORT`            | `3001`                                          | Port the backend listens on                          |
+| `JWT_SECRET`      | *(dev placeholder — change it)*                 | Secret used to sign JWTs                              |
+| `ALLOWED_ORIGINS` | *(unset — localhost always allowed)*             | Comma-separated production frontend origin(s) for CORS |
+
+Frontend (`frontend/.env`, copy from `.env.example`):
+
+| Variable        | Default                        | Description                          |
+|-----------------|----------------------------------|---------------------------------------|
+| `VITE_API_URL`  | `http://localhost:3001/api`     | Where the frontend sends API requests |
 
 ---
 
 ## Notes
 
 - Authentication uses **JWT tokens** stored in `localStorage` (`inverted-token`). Sessions expire after 8 hours.
-- Uploaded files are stored in `backend/uploads/`. Add this folder to `.gitignore` before committing.
-- The SQLite database (`backend/portal.db`) should also be excluded from version control in production.
-- To migrate to Postgres, swap `better-sqlite3` for `pg` and update the SQL in `db.js` and the route files (mostly `?` placeholders become `$1, $2, …`).
+- Uploaded files are stored in `backend/uploads/`; the SQLite database is `backend/portal.db`. Both are git-ignored — back them up yourself, and give them a persistent volume if you ever containerize this (see `DEPLOYMENT.md`).
+- The database driver is `sqlite3`. To migrate to Postgres, swap it for `pg` and update the SQL in `db.js` and the route files (mostly `?` placeholders become `$1, $2, …`).

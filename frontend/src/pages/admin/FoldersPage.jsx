@@ -251,7 +251,7 @@ const s = {
   rowName: { fontSize: 13, fontWeight: 500, color: '#24303a', flex: 1, minWidth: 100 },
   assetCountTag: {
     background: '#f1f4f7', color: '#61707e', borderRadius: 999,
-    padding: '3px 9px', fontSize: 10.5, fontWeight: 600, flexShrink: 0,
+    padding: '3px 9px', fontSize: 10.5, fontWeight: 600, flexShrink: 0, whiteSpace: 'nowrap',
   },
   rowActions: { display: 'flex', gap: 6, flexShrink: 0 },
   rowBtn: {

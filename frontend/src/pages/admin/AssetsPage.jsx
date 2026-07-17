@@ -7,7 +7,7 @@ const titleFromFilename = (name) => name.replace(/\.[^/.]+$/, '');
 
 export default function AssetsPage() {
   const [allAssets, setAllAssets] = useState([]);
-  const [filtered, setFiltered]   = useState([]);
+  const [search, setSearch]       = useState('');
   const [folderMap, setFolderMap] = useState({});
   const [loading, setLoading]     = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -38,25 +38,17 @@ export default function AssetsPage() {
   const [bulkError, setBulkError]         = useState('');
   const bulkFileRef = useRef(null);
 
-  /* ── Listen for topbar search ───────────────────────────── */
-  useEffect(() => {
-    const handler = (e) => {
-      const q = (e.detail || '').toLowerCase().trim();
-      setFiltered(
-        q
-          ? allAssets.filter(
-              (a) =>
-                a.title.toLowerCase().includes(q) ||
-                (a.category || '').toLowerCase().includes(q) ||
-                (a.keywords || '').toLowerCase().includes(q) ||
-                (a.filename || '').toLowerCase().includes(q)
-            )
-          : allAssets
-      );
-    };
-    document.addEventListener('admin:search', handler);
-    return () => document.removeEventListener('admin:search', handler);
-  }, [allAssets]);
+  /* ── Search (own input in the toolbar below, not the topbar's) ── */
+  const q = search.toLowerCase().trim();
+  const filtered = q
+    ? allAssets.filter(
+        (a) =>
+          a.title.toLowerCase().includes(q) ||
+          (a.category || '').toLowerCase().includes(q) ||
+          (a.keywords || '').toLowerCase().includes(q) ||
+          (a.filename || '').toLowerCase().includes(q)
+      )
+    : allAssets;
 
   /* ── Listen for topbar "Add asset" button ───────────────── */
   useEffect(() => {
@@ -83,12 +75,11 @@ export default function AssetsPage() {
       const [data, folders] = await Promise.all([getAssets(), getFolders()]);
       const list = Array.isArray(data) ? data : [];
       setAllAssets(list);
-      setFiltered(list);
       const map = {};
       (Array.isArray(folders) ? folders : []).forEach((f) => { map[f.id] = f.name; });
       setFolderMap(map);
     } catch {
-      setAllAssets([]); setFiltered([]);
+      setAllAssets([]);
     } finally {
       setLoading(false);
     }
@@ -112,7 +103,6 @@ export default function AssetsPage() {
     try {
       await deleteAsset(id);
       setAllAssets((prev) => prev.filter((a) => a.id !== id));
-      setFiltered((prev) => prev.filter((a) => a.id !== id));
     } catch { alert('Failed to remove asset.'); }
   };
 
@@ -128,7 +118,6 @@ export default function AssetsPage() {
       if (file) fd.append('file', file);
       const newAsset = await createAsset(fd);
       setAllAssets((prev) => [newAsset, ...prev]);
-      setFiltered((prev) => [newAsset, ...prev]);
       setModalOpen(false);
       setForm({ title: '', category: 'Videos', keywords: '', folder_id: '' });
       setFile(null);
@@ -167,7 +156,6 @@ export default function AssetsPage() {
       if (editFile) fd.append('file', editFile);
       const updated = await updateAsset(editAsset.id, fd);
       setAllAssets((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
-      setFiltered((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
       closeEditModal();
       refreshFolderMap();
     } catch (err) {
@@ -226,7 +214,6 @@ export default function AssetsPage() {
       bulkFiles.forEach(({ file }) => fd.append('files', file));
       const createdAssets = await createAssetsBulk(fd);
       setAllAssets((prev) => [...createdAssets, ...prev]);
-      setFiltered((prev) => [...createdAssets, ...prev]);
       closeBulkModal();
       refreshFolderMap();
     } catch (err) {
@@ -251,14 +238,28 @@ export default function AssetsPage() {
             )}
           </h1>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button style={s.secondaryBtn} onClick={openBulkModal}>
-            <StackIcon /> Bulk upload
+            <StackIcon /> <span className="hide-mobile">Bulk upload</span>
           </button>
           <button style={s.primaryBtn} onClick={() => setModalOpen(true)}>
-            <PlusIcon /> Add asset
+            <PlusIcon /> <span className="hide-mobile">Add asset</span>
           </button>
         </div>
+      </div>
+
+      {/* Search */}
+      <div style={s.searchBox}>
+        <SearchIcon />
+        <input
+          style={s.searchInput}
+          placeholder="Search by title, category, keywords, or filename…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        {search && (
+          <button style={s.searchClearBtn} onClick={() => setSearch('')} aria-label="Clear search">×</button>
+        )}
       </div>
 
       {/* Table */}
@@ -273,39 +274,39 @@ export default function AssetsPage() {
           <p style={{ color: '#74808b', fontSize: 13 }}>No assets match your search.</p>
         </div>
       ) : (
-        <div style={s.tableWrap}>
-          <table style={s.table}>
+        <div className="admin-table-wrap" style={s.tableWrap}>
+          <table className="admin-assets-table" style={s.table}>
             <thead>
               <tr>
                 <th style={s.th}>TITLE</th>
                 <th style={s.th}>CATEGORY</th>
                 <th style={s.th}>FOLDER</th>
-                <th style={s.th}>KEYWORDS</th>
-                <th style={s.th}>FILE</th>
+                <th style={s.th} className="hide-mobile">KEYWORDS</th>
+                <th style={s.th} className="hide-mobile">FILE</th>
                 <th style={s.th}></th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((asset) => (
                 <tr key={asset.id}>
-                  <td style={s.td}><strong style={{ fontSize: 13 }}>{asset.title}</strong></td>
-                  <td style={s.td}><span style={s.catTag}>{asset.category}</span></td>
-                  <td style={s.td}>
+                  <td style={s.td} data-label="Title"><strong style={{ fontSize: 13 }}>{asset.title}</strong></td>
+                  <td style={s.td} data-label="Category"><span style={s.catTag}>{asset.category}</span></td>
+                  <td style={s.td} data-label="Folder">
                     {asset.folder_id
                       ? <span style={s.folderTag}><FolderTinyIcon /> {folderMap[asset.folder_id] || '…'}</span>
                       : <span style={{ color: '#c3c9d1' }}>—</span>}
                   </td>
-                  <td style={s.td}>
+                  <td style={s.td} className="hide-mobile" data-label="Keywords">
                     <div style={s.kwRow}>
                       {(asset.keywords || '').split(/[ ,]+/).filter(Boolean).slice(0, 4).map((k, i) => (
                         <span key={i} style={s.kwTag}>{k}</span>
                       ))}
                     </div>
                   </td>
-                  <td style={s.td}>
+                  <td style={s.td} className="hide-mobile" data-label="File">
                     <span style={{ fontSize: 11, color: '#8a929d' }}>{asset.filename || '—'}</span>
                   </td>
-                  <td style={{ ...s.td, textAlign: 'right' }}>
+                  <td style={{ ...s.td, textAlign: 'right' }} data-label="">
                     <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                       <button style={s.editBtn} onClick={() => openEditModal(asset)}>Edit</button>
                       {asset.uploaded_by && (
@@ -323,7 +324,7 @@ export default function AssetsPage() {
       {/* Add asset modal */}
       {modalOpen && (
         <div style={s.backdrop} onClick={closeModal}>
-          <div style={s.modalCard} onClick={(e) => e.stopPropagation()}>
+          <div className="admin-modal-card" style={s.modalCard} onClick={(e) => e.stopPropagation()}>
             <button style={s.modalClose} onClick={closeModal}>×</button>
             <p style={s.eyebrow}>ASSET CATALOGUE</p>
             <h2 style={s.modalH2}>Add an asset</h2>
@@ -403,7 +404,7 @@ export default function AssetsPage() {
       {/* Edit asset modal */}
       {editModalOpen && editAsset && (
         <div style={s.backdrop} onClick={closeEditModal}>
-          <div style={s.modalCard} onClick={(e) => e.stopPropagation()}>
+          <div className="admin-modal-card" style={s.modalCard} onClick={(e) => e.stopPropagation()}>
             <button style={s.modalClose} onClick={closeEditModal}>×</button>
             <p style={s.eyebrow}>ASSET CATALOGUE</p>
             <h2 style={s.modalH2}>Edit asset</h2>
@@ -485,7 +486,7 @@ export default function AssetsPage() {
       {/* Bulk upload modal — many files of any type at once, e.g. an event's photo dump */}
       {bulkOpen && (
         <div style={s.backdrop} onClick={closeBulkModal}>
-          <div style={{ ...s.modalCard, width: 'min(640px, 94vw)' }} onClick={(e) => e.stopPropagation()}>
+          <div className="admin-modal-card" style={{ ...s.modalCard, width: 'min(640px, 94vw)' }} onClick={(e) => e.stopPropagation()}>
             <button style={s.modalClose} onClick={closeBulkModal}>×</button>
             <p style={s.eyebrow}>ASSET CATALOGUE</p>
             <h2 style={s.modalH2}>Add files in bulk</h2>
@@ -658,6 +659,13 @@ function Spinner() {
 function PlusIcon() {
   return <svg width={14} height={14} fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>;
 }
+function SearchIcon() {
+  return (
+    <svg width={15} height={15} fill="none" stroke="#9198a2" strokeWidth={2} viewBox="0 0 24 24" strokeLinecap="round" style={{ flexShrink: 0 }}>
+      <circle cx={11} cy={11} r={8} /><path d="m21 21-4.35-4.35" />
+    </svg>
+  );
+}
 function StackIcon() {
   return (
     <svg width={14} height={14} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
@@ -689,7 +697,20 @@ function UploadIcon() {
 }
 
 const s = {
-  toolbar: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 22 },
+  toolbar: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 12, marginBottom: 16 },
+  searchBox: {
+    display: 'flex', alignItems: 'center', gap: 8,
+    background: '#fff', border: '1px solid #e5e9ed', borderRadius: 9,
+    padding: '9px 12px', maxWidth: 420, marginBottom: 18,
+  },
+  searchInput: {
+    border: 0, outline: 0, background: 'transparent', width: '100%',
+    font: "13px 'Satoshi', sans-serif", color: '#24303a',
+  },
+  searchClearBtn: {
+    border: 0, background: 'none', cursor: 'pointer', color: '#9aa4ae',
+    fontSize: 17, lineHeight: 1, padding: 0, flexShrink: 0,
+  },
   eyebrow: { font: "600 9.5px 'Courier New', monospace", letterSpacing: '0.1em', color: '#9198a2', margin: '0 0 4px', textTransform: 'uppercase' },
   h1: { fontSize: 22, letterSpacing: -0.7, margin: 0, fontWeight: 600 },
   primaryBtn: {
@@ -706,7 +727,7 @@ const s = {
   folderTag: {
     display: 'inline-flex', alignItems: 'center', gap: 5,
     background: '#f1f4f7', color: '#4c5660', borderRadius: 5,
-    padding: '3px 8px', fontSize: 11, fontWeight: 500,
+    padding: '3px 8px', fontSize: 11, fontWeight: 500, whiteSpace: 'nowrap',
   },
   twoCol: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 14px' },
   bulkList: {
@@ -736,7 +757,7 @@ const s = {
     padding: '0 10px', font: "12px 'Satoshi', sans-serif", cursor: 'pointer', whiteSpace: 'nowrap',
   },
   tableWrap: { background: '#fff', border: '1px solid #e5e9ed', borderRadius: 12, overflowX: 'auto' },
-  table: { width: '100%', minWidth: 680, borderCollapse: 'collapse' },
+  table: { width: '100%', borderCollapse: 'collapse' },
   th: {
     textAlign: 'left', background: '#fafbfd', color: '#8a98a6',
     fontSize: 10, letterSpacing: '0.07em', fontWeight: 600,
@@ -745,7 +766,7 @@ const s = {
   td: { padding: '13px 16px', borderTop: '1px solid #f0f2f5', fontSize: 12, verticalAlign: 'middle' },
   catTag: {
     background: '#eaf0f7', color: '#1b3a62', borderRadius: 5,
-    padding: '3px 8px', fontSize: 11, fontWeight: 600,
+    padding: '3px 8px', fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap',
   },
   kwRow: { display: 'flex', flexWrap: 'wrap', gap: 4 },
   kwTag: { background: '#f1f4f7', borderRadius: 4, padding: '2px 6px', fontSize: 10, color: '#61707e' },

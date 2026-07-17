@@ -42,10 +42,9 @@ export default function LoginPage() {
       {/* Left brand panel — hidden on narrow screens, see index.css */}
       <section className="login-intro-panel" style={styles.intro}>
         <img
-          src="../assets/inverted-logo.png"
+          src="/inverted-logo.png"
           alt="Inverted Energy"
           style={styles.logo}
-          onError={(e) => { e.target.style.display = 'none'; }}
         />
         <div>
           <p style={styles.eyebrow}>MARKETING RESOURCE PORTAL</p>

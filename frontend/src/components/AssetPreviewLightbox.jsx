@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { getAssetFileBlobUrl, downloadAssetFile } from '../api.js';
 
 const isImageAsset = (asset) =>
@@ -132,7 +132,7 @@ function PreviewMedia({ asset }) {
   if (previewable && !url) {
     return <div style={s.spinner} />;
   }
-  if (url && isImage) return <img src={url} alt={asset.title} style={s.imgMedia} />;
+  if (url && isImage) return <ZoomableImage src={url} alt={asset.title} />;
   if (url && isVideo) return <video src={url} controls autoPlay style={s.videoMedia} />;
   if (url && isPdf) return <iframe src={url} title={asset.title} style={s.pdfMedia} />;
 
@@ -141,6 +141,130 @@ function PreviewMedia({ asset }) {
       <div style={s.placeholderBadge}>{ext}</div>
       <p style={{ color: '#8a929d', fontSize: 13, marginTop: 14 }}>No preview available for this file type</p>
       <p style={{ color: '#5b6570', fontSize: 11 }}>Use Download to open it on your device</p>
+    </div>
+  );
+}
+
+const MIN_SCALE = 1;
+const MAX_SCALE = 5;
+const clampScale = (v) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, +v.toFixed(2)));
+
+/**
+ * Image viewer with scroll-wheel zoom, pinch-to-zoom, drag-to-pan once
+ * zoomed, double-click/tap to toggle 2x, and 90°-step rotation — the
+ * practical stand-in for "landscape/portrait" on a single image, since a
+ * webpage can't rotate the device itself.
+ */
+function ZoomableImage({ src, alt }) {
+  const [scale, setScale] = useState(1);
+  const [rotation, setRotation] = useState(0);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [interacting, setInteracting] = useState(false);
+
+  const containerRef = useRef(null);
+  const pointers = useRef(new Map());
+  const dragStart = useRef(null);
+  const pinchStart = useRef(null);
+
+  // New image (navigated prev/next) — start fresh.
+  useEffect(() => {
+    setScale(1); setRotation(0); setPan({ x: 0, y: 0 });
+  }, [src]);
+
+  const zoomTo = (next) => {
+    const clamped = clampScale(next);
+    setScale(clamped);
+    if (clamped === MIN_SCALE) setPan({ x: 0, y: 0 });
+  };
+  const zoomIn    = () => zoomTo(scale + 0.5);
+  const zoomOut   = () => zoomTo(scale - 0.5);
+  const resetZoom = () => { setScale(1); setPan({ x: 0, y: 0 }); };
+  const rotate    = () => setRotation((r) => (r + 90) % 360);
+
+  const handleWheel = (e) => {
+    e.preventDefault();
+    zoomTo(scale + (e.deltaY < 0 ? 0.25 : -0.25));
+  };
+
+  const handlePointerDown = (e) => {
+    containerRef.current?.setPointerCapture(e.pointerId);
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    setInteracting(true);
+
+    if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()];
+      pinchStart.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), scale };
+      dragStart.current = null;
+    } else if (pointers.current.size === 1 && scale > MIN_SCALE) {
+      dragStart.current = { x: e.clientX - pan.x, y: e.clientY - pan.y };
+    }
+  };
+
+  const handlePointerMove = (e) => {
+    if (!pointers.current.has(e.pointerId)) return;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.current.size === 2 && pinchStart.current) {
+      const [a, b] = [...pointers.current.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomTo(pinchStart.current.scale * (dist / pinchStart.current.dist));
+    } else if (pointers.current.size === 1 && dragStart.current) {
+      setPan({ x: e.clientX - dragStart.current.x, y: e.clientY - dragStart.current.y });
+    }
+  };
+
+  const endPointer = (e) => {
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size < 2) pinchStart.current = null;
+    if (pointers.current.size === 0) { dragStart.current = null; setInteracting(false); }
+  };
+
+  const handleDoubleClick = () => (scale > MIN_SCALE ? resetZoom() : zoomTo(2));
+
+  return (
+    <div
+      ref={containerRef}
+      style={{ ...s.zoomContainer, cursor: scale > MIN_SCALE ? (interacting ? 'grabbing' : 'grab') : 'default' }}
+      onWheel={handleWheel}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={endPointer}
+      onPointerCancel={endPointer}
+      onDoubleClick={handleDoubleClick}
+    >
+      <img
+        src={src}
+        alt={alt}
+        draggable={false}
+        style={{
+          ...s.imgMedia,
+          transform: `translate(${pan.x}px, ${pan.y}px) rotate(${rotation}deg) scale(${scale})`,
+          transition: interacting ? 'none' : 'transform 0.15s ease',
+          touchAction: 'none',
+        }}
+      />
+
+      <div style={s.mediaControls} onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+        <button
+          style={{ ...s.mediaCtrlBtn, ...(scale <= MIN_SCALE ? s.mediaCtrlBtnDisabled : {}) }}
+          onClick={zoomOut} disabled={scale <= MIN_SCALE} aria-label="Zoom out"
+        >
+          <MinusIcon />
+        </button>
+        <button style={s.mediaCtrlLabel} onClick={resetZoom} aria-label="Reset zoom">
+          {Math.round(scale * 100)}%
+        </button>
+        <button
+          style={{ ...s.mediaCtrlBtn, ...(scale >= MAX_SCALE ? s.mediaCtrlBtnDisabled : {}) }}
+          onClick={zoomIn} disabled={scale >= MAX_SCALE} aria-label="Zoom in"
+        >
+          <PlusIcon />
+        </button>
+        <span style={s.mediaCtrlSep} />
+        <button style={s.mediaCtrlBtn} onClick={rotate} aria-label="Rotate 90°">
+          <RotateIcon />
+        </button>
+      </div>
     </div>
   );
 }
@@ -155,6 +279,19 @@ function ChevronIcon({ dir }) {
   return (
     <svg width={22} height={22} fill="none" stroke="currentColor" strokeWidth={2.4} viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
       {dir === 'left' ? <path d="M15 18l-6-6 6-6" /> : <path d="M9 18l6-6-6-6" />}
+    </svg>
+  );
+}
+function PlusIcon() {
+  return <svg width={14} height={14} fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>;
+}
+function MinusIcon() {
+  return <svg width={14} height={14} fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" strokeLinecap="round"><path d="M5 12h14" /></svg>;
+}
+function RotateIcon() {
+  return (
+    <svg width={15} height={15} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 12a9 9 0 1 1 2.64 6.36" /><path d="M3 21v-6h6" />
     </svg>
   );
 }
@@ -197,7 +334,12 @@ const s = {
     width: 44, height: 44, borderRadius: '50%',
     display: 'grid', placeItems: 'center', cursor: 'pointer', zIndex: 2,
   },
-  imgMedia: { maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: 4 },
+  zoomContainer: {
+    position: 'relative', width: '100%', height: '100%',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  imgMedia: { maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: 4, userSelect: 'none' },
   videoMedia: { maxWidth: '100%', maxHeight: '100%', borderRadius: 4 },
   pdfMedia: { width: '100%', height: '100%', border: 0, borderRadius: 4, background: '#fff' },
   placeholder: { textAlign: 'center' },
@@ -217,5 +359,25 @@ const s = {
     position: 'fixed', right: 24, bottom: 24,
     background: '#26313a', color: '#fff', borderRadius: 9,
     padding: '11px 16px', fontSize: 12.5, boxShadow: '0 8px 24px #00000044', zIndex: 210,
+  },
+  mediaControls: {
+    position: 'absolute', bottom: 16, left: '50%', transform: 'translateX(-50%)',
+    display: 'flex', alignItems: 'center', gap: 2,
+    background: 'rgba(20,22,26,0.85)', backdropFilter: 'blur(6px)',
+    borderRadius: 999, padding: 4, zIndex: 3,
+  },
+  mediaCtrlBtn: {
+    border: 0, background: 'none', color: '#fff',
+    width: 34, height: 34, borderRadius: '50%',
+    display: 'grid', placeItems: 'center', cursor: 'pointer',
+  },
+  mediaCtrlBtnDisabled: { color: '#5a5f66', cursor: 'default' },
+  mediaCtrlLabel: {
+    border: 0, background: 'none', color: '#dfe3e7',
+    fontSize: 11.5, fontWeight: 600, fontFamily: "'Satoshi', sans-serif",
+    padding: '0 8px', minWidth: 42, cursor: 'pointer',
+  },
+  mediaCtrlSep: {
+    width: 1, height: 18, background: 'rgba(255,255,255,0.15)', margin: '0 4px', flexShrink: 0,
   },
 };
