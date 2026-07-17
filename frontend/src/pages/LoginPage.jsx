@@ -101,10 +101,6 @@ export default function LoginPage() {
           <button type="submit" disabled={loading} style={styles.submitBtn}>
             {loading ? 'Signing in…' : <>Sign in <span style={{ float: 'right', fontSize: 17, lineHeight: '12px' }}>→</span></>}
           </button>
-
-          <p style={styles.demoNote}>
-            User: user@inverted.in / inverted123 &nbsp;·&nbsp; Admin: admin@inverted.in / admin123
-          </p>
         </form>
       </section>
     </main>
@@ -226,11 +222,5 @@ const styles = {
     font: "600 13px 'Satoshi', sans-serif",
     cursor: 'pointer',
     marginTop: 5,
-  },
-  demoNote: {
-    textAlign: 'center',
-    color: '#929aa4',
-    fontSize: 10,
-    margin: '18px 0 0',
   },
 };
