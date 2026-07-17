@@ -12,23 +12,14 @@ Two paths below: **managed platforms** (fastest, no server admin) or **your own 
 
 This is the quickest path if you don't want to administer a server yourself. Backend goes on **Render** (supports a persistent disk, unlike pure-serverless platforms); frontend goes on **Vercel**. Railway or Fly.io work the same way as Render if you prefer one of those instead — same idea, different dashboard.
 
-### Backend → Render
+The repo includes a `render.yaml` Blueprint at the root, so Render can configure the service for you instead of typing in the fields by hand.
 
 1. Push this repo to GitHub (Render deploys from a git repo).
-2. On [render.com](https://render.com): **New → Web Service**, connect the repo.
-3. Configure:
-   - **Root directory**: `backend`
-   - **Build command**: `npm install`
-   - **Start command**: `node server.js`
-   - **Instance type**: the free tier works for testing (it sleeps when idle, so the first request after a while is slow — pick a paid tier if that matters)
-4. **Add a persistent disk** (Render → your service → Disks → Add Disk): mount path `/opt/render/project/src/backend`, at least 1 GB. Without this step the database and uploads vanish on every redeploy.
-5. Environment variables (Render → Environment):
-   ```
-   JWT_SECRET=<generate one: openssl rand -hex 32>
-   ALLOWED_ORIGINS=https://your-app.vercel.app
-   ```
-   (Come back and update `ALLOWED_ORIGINS` once you know your actual Vercel URL from the next step.)
-6. Deploy. Render gives you a URL like `https://inverted-backend.onrender.com`. Confirm it works: `https://inverted-backend.onrender.com/api/health`.
+2. On [render.com](https://render.com): **New → Blueprint**, connect the repo. Render reads `render.yaml`, proposes one service (`inverted-portal-backend`, free plan, `backend/` as root, `npm install` / `node server.js`), and auto-generates `JWT_SECRET` for you. Click **Apply**.
+   - No `render.yaml`? Create a **Web Service** manually instead: root directory `backend`, build command `npm install`, start command `node server.js`, free instance type, and set `JWT_SECRET` yourself under Environment (`openssl rand -hex 32`).
+3. **About persistence on the free plan**: Render's free tier has no disk option — `backend/portal.db` and `backend/uploads/` live on the container's ephemeral filesystem, so they reset whenever the service redeploys or spins back up after 15 minutes of inactivity. Fine for testing; if you need uploaded assets to survive, upgrade the service to a paid plan and add a disk (Render → your service → Disks → Add Disk, mount path `/opt/render/project/src/backend`, 1 GB+) — nothing else about these steps changes.
+4. Once deployed, set `ALLOWED_ORIGINS` (Render → Environment) to your Vercel URL from the next step, then save (Render redeploys automatically).
+5. Render gives you a URL like `https://inverted-portal-backend.onrender.com`. Confirm it works: `https://inverted-portal-backend.onrender.com/api/health`.
 
 ### Frontend → Vercel
 
@@ -37,13 +28,14 @@ This is the quickest path if you don't want to administer a server yourself. Bac
    - **Root directory**: `frontend`
    - **Framework preset**: Vite (auto-detected)
    - **Build command**: `npm run build` · **Output directory**: `dist`
+   - React Router's client-side routes (e.g. a deep link to `/admin/assets`) need every path to fall back to `index.html` — `frontend/vercel.json` already does this, Vercel picks it up automatically.
 3. Environment variable:
    ```
-   VITE_API_URL=https://inverted-backend.onrender.com/api
+   VITE_API_URL=https://inverted-portal-backend.onrender.com/api
    ```
    (use your actual Render URL from above)
 4. Deploy. Vercel gives you a URL like `https://your-app.vercel.app` — **that's your shareable link.**
-5. Go back to Render and set `ALLOWED_ORIGINS` to this exact Vercel URL (no trailing slash), then redeploy the backend so CORS accepts requests from it.
+5. Go back to Render and set `ALLOWED_ORIGINS` to this exact Vercel URL (no trailing slash), then save — Render redeploys automatically and CORS starts accepting requests from it.
 
 Both platforms auto-redeploy on every `git push` after this initial setup.
 
