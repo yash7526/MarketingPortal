@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Admin portal — Inverted Energy</title>
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="admin.css"><script src="admin-auth.js"></script>
+  </head>
+  <body>
+    <aside class="admin-sidebar">
+      <div class="admin-brand"><img src="../assets/inverted-logo.png" alt="Inverted Energy" class="admin-logo"></div>
+      <p class="eyebrow">ADMINISTRATION</p>
+      <nav>
+        <a href="#dashboard" class="admin-nav active"><i data-lucide="layout-dashboard"></i> <span>Overview</span></a>
+        <a href="#assets"    class="admin-nav"><i data-lucide="folder-kanban"></i> <span>Asset catalogue</span></a>
+        <a href="#users"     class="admin-nav"><i data-lucide="users"></i> <span>Users &amp; access</span></a>
+      </nav>
+      <div class="admin-side-bottom">
+        <a href="../user-panel/index.html"><i data-lucide="external-link"></i> <span>View user portal</span></a>
+        <button id="adminLogout"><i data-lucide="log-out"></i> <span>Sign out</span></button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <p class="eyebrow">INVERTED ENERGY</p>
+          <h1 id="adminPageTitle">Overview</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="admin-primary" id="newAsset"><i data-lucide="plus"></i> Add asset</button>
+          <button class="admin-primary" id="newUser" style="display:none"><i data-lucide="user-plus"></i> Add user</button>
+        </div>
+      </header>
+      <div id="adminContent" class="admin-content"></div>
+    </main>
+
+    <!-- Add / Edit asset modal -->
+    <div class="admin-modal" id="assetModal" role="dialog" aria-modal="true" aria-labelledby="assetModalTitle">
+      <div class="admin-modal-card">
+        <button class="modal-close" id="closeAssetModal" aria-label="Close">×</button>
+        <p class="eyebrow">ASSET CATALOGUE</p>
+        <h2 id="assetModalTitle">Add an asset</h2>
+        <form id="assetForm">
+          <label>Asset title
+            <input name="title" required placeholder="e.g. SIMBA product launch kit">
+          </label>
+          <label>Category
+            <select name="category">
+              <option>Videos</option>
+              <option>Photos</option>
+              <option>Collaterals</option>
+              <option>Brand assets</option>
+              <option>Presentations</option>
+              <option>Social media</option>
+              <option>Factory &amp; events</option>
+              <option>Product assets</option>
+            </select>
+          </label>
+          <label>Search keywords
+            <textarea name="keywords" required placeholder="simba, electric vehicle, launch, dealer"></textarea>
+          </label>
+          <label class="upload-label">
+            Upload file
+            <div class="upload-zone" id="uploadZone">
+              <i data-lucide="upload-cloud"></i>
+              <p>Drag &amp; drop or <span class="upload-link">browse files</span></p>
+              <small>PDF, JPG, PNG, MP4, ZIP — up to 500 MB</small>
+              <input type="file" id="assetFile" name="file" accept=".pdf,.jpg,.jpeg,.png,.mp4,.zip,.ai,.eps,.psd,.svg" hidden>
+            </div>
+            <p class="upload-filename" id="uploadFilename"></p>
+          </label>
+          <button class="admin-primary" type="submit">Publish asset</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Add / Edit user modal -->
+    <div class="admin-modal" id="userModal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+      <div class="admin-modal-card admin-modal-card--wide">
+        <button class="modal-close" id="closeUserModal" aria-label="Close">×</button>
+        <p class="eyebrow" id="userModalEyebrow">USERS &amp; ACCESS</p>
+        <h2 id="userModalTitle">Add user</h2>
+        <form id="userForm">
+          <input type="hidden" id="userEditIndex" value="">
+          <div class="modal-two-col">
+            <label>Full name
+              <input id="userName" name="name" required placeholder="e.g. Rahul Sharma">
+            </label>
+            <label>Work email
+              <input id="userEmail" name="email" type="email" required placeholder="rahul@inverted.in">
+            </label>
+            <label>Team / Department
+              <input id="userTeam" name="team" required placeholder="e.g. Marketing">
+            </label>
+            <label>Access level
+              <select id="userRole" name="role">
+                <option value="Workspace member">Workspace member</option>
+                <option value="Administrator">Administrator</option>
+              </select>
+            </label>
+            <label>Password
+              <div class="password-wrap">
+                <input id="userPassword" name="password" type="password" placeholder="Set a password" autocomplete="new-password">
+                <button type="button" class="pw-toggle" id="pwToggle" tabindex="-1" aria-label="Show password">
+                  <i data-lucide="eye"></i>
+                </button>
+              </div>
+            </label>
+            <label>Status
+              <select id="userStatus" name="status">
+                <option value="Active">Active</option>
+                <option value="Suspended">Suspended</option>
+              </select>
+            </label>
+          </div>
+          <div class="modal-actions">
+            <button class="admin-primary" type="submit" id="userSubmitBtn">Add user</button>
+            <button type="button" class="action-button destructive" id="deleteUserBtn" style="display:none">Remove user</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>

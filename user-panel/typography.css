@@ -1,0 +1,2 @@
+/* Satoshi is the only UI typeface used in the user portal. */
+html,body,body *:not(svg):not(path){font-family:'Satoshi',sans-serif!important}

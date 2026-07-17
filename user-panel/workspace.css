@@ -1,0 +1,66 @@
+.workspace-page{max-width:980px}.workspace-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:27px}.workspace-heading h1{font-size:34px;letter-spacing:-1.7px;margin:0}.workspace-heading p{color:#75808b;margin:9px 0 0;font-size:13px}.workspace-list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.workspace-row{display:flex;align-items:center;gap:14px;padding:17px 18px;border-bottom:1px solid var(--line)}.workspace-row:last-child{border-bottom:0}.workspace-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:10px;background:#fff5df;color:#9b731d}.workspace-icon.blue{background:#e8f0f2;color:#45606b}.workspace-icon.pink{background:#f7e7e7;color:#a26469}.workspace-icon svg{width:18px}.workspace-row h3{font-size:13px;margin:0 0 4px}.workspace-row p{font-size:11px;color:#7c8590;margin:0}.workspace-row .row-copy{flex:1}.workspace-row time{font:10px 'DM Mono';color:#9da4ad;white-space:nowrap}.workspace-empty{background:#fff;border:1px dashed var(--line);border-radius:14px;text-align:center;padding:56px 25px}.workspace-empty .workspace-icon{margin:0 auto 14px}.workspace-empty h2{font-size:18px;margin:0 0 8px}.workspace-empty p{color:#7b8590;font-size:12px;margin:0 auto 18px;max-width:360px}.request-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}.request-form{background:#fff;border:1px solid var(--line);border-radius:14px;padding:23px}.request-form h2{font-size:18px;margin:0 0 6px}.request-form>p{color:#7a8490;font-size:12px;margin:0 0 19px}.request-form textarea{min-height:100px;resize:vertical}.request-form select{appearance:auto}.request-form textarea,.request-form select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 11px;font:13px 'Satoshi',sans-serif;outline:0;background:#fff}.request-form .field{margin-bottom:14px}.request-status{font:10px 'DM Mono';border-radius:4px;padding:4px 6px;background:#fff5df;color:#946d1b;white-space:nowrap}.request-status.done{background:#e7f3ed;color:#31704a}.notice-dot{width:8px;height:8px;background:#e3ad35;border-radius:50%;flex:none}.mark-read{margin-left:auto}@media(max-width:700px){.workspace-heading{display:block}.workspace-heading .primary-button{margin-top:16px}.request-layout{grid-template-columns:1fr}.workspace-row time{display:none}}
+
+/* ── Change-password inline form ─────────────────────────────────── */
+.change-pw-form {
+  background: var(--paper, #f7f9fb);
+  border: 1px solid var(--line, #e5e9ed);
+  border-radius: 12px;
+  padding: 22px 24px 18px;
+  margin: -6px 0 20px;
+  display: grid;
+  gap: 14px;
+}
+.cpw-field { display: grid; gap: 7px; }
+.cpw-field label { font-size: 11px; font-weight: 600; color: #4c5660; }
+.cpw-field input {
+  border: 1px solid var(--line, #e5e9ed);
+  border-radius: 8px;
+  padding: 10px 40px 10px 12px;
+  font: 13px 'Satoshi', sans-serif;
+  outline: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.cpw-field input:focus {
+  border-color: #1b3a62;
+  box-shadow: 0 0 0 3px #1b3a6222;
+}
+.cpw-error {
+  font-size: 11px;
+  font-weight: 600;
+  color: #ba3737;
+  min-height: 16px;
+  margin: 0;
+}
+.cpw-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding-top: 4px;
+}
+
+/* ── Password field show/hide button ────────────────────────────── */
+.password-wrap { position: relative; display: flex; align-items: center; }
+.password-wrap input { width: 100%; }
+.pw-toggle {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: #74808b;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+.pw-toggle:hover { color: #24303a; }
+.pw-toggle svg { width: 15px; }
+
+/* ── Session confirm message ────────────────────────────────────── */
+.session-confirm {
+  font-size: 11px;
+  font-weight: 600;
+  color: #277451;
+  margin: -10px 0 16px;
+  min-height: 16px;
+}

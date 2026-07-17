@@ -1,0 +1,86 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in — Inverted Energy</title>
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="login.css" />
+    <link rel="stylesheet" href="login-theme.css" />
+    <script src="auth.js"></script>
+  </head>
+  <body>
+    <main class="login-layout">
+
+      <!-- Left: brand panel -->
+      <section class="login-intro">
+        <img src="../assets/inverted-logo.png" alt="Inverted Energy" />
+        <div>
+          <p class="eyebrow">MARKETING RESOURCE PORTAL</p>
+          <h1>Everything your team needs.<br><em>All in one place.</em></h1>
+          <p>Approved brand assets, campaigns and product resources for your team.</p>
+        </div>
+        <small>© 2026 Inverted. Internal workspace.</small>
+      </section>
+
+      <!-- Right: login card -->
+      <section class="login-panel">
+        <form id="loginForm" class="login-card">
+          <p class="eyebrow">WELCOME BACK</p>
+          <h2>Sign in to your workspace</h2>
+          <p class="login-copy">Use your work email — you'll be routed to the right portal automatically.</p>
+
+          <label>Email address
+            <input id="email" type="email" autocomplete="email" placeholder="you@inverted.in" required />
+          </label>
+          <label>Password
+            <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+          </label>
+
+          <p class="form-error" id="loginError" role="alert"></p>
+
+          <button type="submit">Sign in <span>→</span></button>
+
+          <p class="demo-note">
+            User: user@inverted.in / inverted123 &nbsp;·&nbsp; Admin: admin@inverted.in / admin123
+          </p>
+        </form>
+      </section>
+
+    </main>
+
+    <script>
+      // Redirect immediately if a valid session already exists
+      redirectIfSignedIn();
+
+      document.querySelector('#loginForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const email    = document.querySelector('#email').value.trim().toLowerCase();
+        const password = document.querySelector('#password').value;
+        const errorEl  = document.querySelector('#loginError');
+        const btn      = e.target.querySelector('button[type="submit"]');
+
+        errorEl.textContent = '';
+        btn.disabled        = true;
+        btn.textContent     = 'Signing in…';
+
+        try {
+          const result = await portalLogin(email, password);
+
+          if (result.error) {
+            errorEl.textContent = result.error;
+            return;
+          }
+
+          location.replace(result.redirect);
+        } catch (_) {
+          errorEl.textContent = 'Could not reach the server. Make sure the backend is running.';
+        } finally {
+          btn.disabled    = false;
+          btn.textContent = 'Sign in →';
+        }
+      });
+    </script>
+  </body>
+</html>

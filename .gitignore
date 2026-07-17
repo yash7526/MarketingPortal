@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Backend secrets & data
+backend/.env
+backend/portal.db
+backend/portal.db-shm
+backend/portal.db-wal
+backend/uploads/
+
+# Frontend build output & local env overrides
+frontend/dist/
+frontend/.env
+
+# Editor / OS
+.DS_Store
+Thumbs.db

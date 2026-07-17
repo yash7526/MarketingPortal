@@ -1,0 +1,4 @@
+/* Login uses the same primary typeface as the portal. */
+html, body, body *:not(svg):not(path) {
+  font-family: 'Satoshi', sans-serif !important;
+}
