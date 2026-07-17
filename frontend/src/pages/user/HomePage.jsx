@@ -87,9 +87,9 @@ export default function HomePage() {
             <circle cx={11} cy={11} r={8} /><path d="m21 21-4.35-4.35" strokeLinecap="round" />
           </svg>
         </div>
-        <form onSubmit={handleSearch} style={{ flex: 1, display: 'flex', gap: 12 }}>
+        <form onSubmit={handleSearch} style={{ flex: 1, minWidth: 0, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
           <input
-            style={s.heroInput}
+            style={{ ...s.heroInput, minWidth: 0 }}
             placeholder="What are you looking for?"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
