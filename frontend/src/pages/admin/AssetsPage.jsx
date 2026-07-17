@@ -15,6 +15,7 @@ export default function AssetsPage() {
   const [file, setFile]           = useState(null);
   const [dragOver, setDragOver]   = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(null);
   const [formError, setFormError] = useState('');
   const fileRef = useRef(null);
 
@@ -25,6 +26,7 @@ export default function AssetsPage() {
   const [editFile, setEditFile]           = useState(null);
   const [editDragOver, setEditDragOver]   = useState(false);
   const [editSubmitting, setEditSubmitting] = useState(false);
+  const [editUploadProgress, setEditUploadProgress] = useState(null);
   const [editFormError, setEditFormError] = useState('');
   const editFileRef = useRef(null);
 
@@ -35,6 +37,7 @@ export default function AssetsPage() {
   const [bulkFiles, setBulkFiles]         = useState([]); // [{ id, file, title, keywords }]
   const [bulkDragOver, setBulkDragOver]   = useState(false);
   const [bulkSubmitting, setBulkSubmitting] = useState(false);
+  const [bulkUploadProgress, setBulkUploadProgress] = useState(null);
   const [bulkError, setBulkError]         = useState('');
   const bulkFileRef = useRef(null);
 
@@ -108,7 +111,7 @@ export default function AssetsPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitting(true); setFormError('');
+    setSubmitting(true); setFormError(''); setUploadProgress(file ? 0 : null);
     try {
       const fd = new FormData();
       fd.append('title', form.title);
@@ -116,7 +119,9 @@ export default function AssetsPage() {
       fd.append('keywords', form.keywords);
       if (form.folder_id) fd.append('folder_id', form.folder_id);
       if (file) fd.append('file', file);
-      const newAsset = await createAsset(fd);
+      const newAsset = await createAsset(fd, (evt) => {
+        if (evt.total) setUploadProgress(Math.round((evt.loaded / evt.total) * 100));
+      });
       setAllAssets((prev) => [newAsset, ...prev]);
       setModalOpen(false);
       setForm({ title: '', category: 'Videos', keywords: '', folder_id: '' });
@@ -126,6 +131,7 @@ export default function AssetsPage() {
       setFormError(err.response?.data?.error || 'Failed to publish asset.');
     } finally {
       setSubmitting(false);
+      setUploadProgress(null);
     }
   };
 
@@ -146,7 +152,7 @@ export default function AssetsPage() {
 
   const handleEditSubmit = async (e) => {
     e.preventDefault();
-    setEditSubmitting(true); setEditFormError('');
+    setEditSubmitting(true); setEditFormError(''); setEditUploadProgress(editFile ? 0 : null);
     try {
       const fd = new FormData();
       fd.append('title', editForm.title);
@@ -154,7 +160,9 @@ export default function AssetsPage() {
       fd.append('keywords', editForm.keywords);
       fd.append('folder_id', editForm.folder_id || ''); // explicit — lets clearing the folder go through
       if (editFile) fd.append('file', editFile);
-      const updated = await updateAsset(editAsset.id, fd);
+      const updated = await updateAsset(editAsset.id, fd, (evt) => {
+        if (evt.total) setEditUploadProgress(Math.round((evt.loaded / evt.total) * 100));
+      });
       setAllAssets((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
       closeEditModal();
       refreshFolderMap();
@@ -162,6 +170,7 @@ export default function AssetsPage() {
       setEditFormError(err.response?.data?.error || 'Failed to update asset.');
     } finally {
       setEditSubmitting(false);
+      setEditUploadProgress(null);
     }
   };
 
@@ -205,14 +214,16 @@ export default function AssetsPage() {
   const handleBulkSubmit = async (e) => {
     e.preventDefault();
     if (bulkFiles.length === 0) { setBulkError('Add at least one file.'); return; }
-    setBulkSubmitting(true); setBulkError('');
+    setBulkSubmitting(true); setBulkError(''); setBulkUploadProgress(0);
     try {
       const fd = new FormData();
       fd.append('category', bulkCategory);
       if (bulkFolderId) fd.append('folder_id', bulkFolderId);
       fd.append('meta', JSON.stringify(bulkFiles.map(({ title, keywords }) => ({ title, keywords }))));
       bulkFiles.forEach(({ file }) => fd.append('files', file));
-      const createdAssets = await createAssetsBulk(fd);
+      const createdAssets = await createAssetsBulk(fd, (evt) => {
+        if (evt.total) setBulkUploadProgress(Math.round((evt.loaded / evt.total) * 100));
+      });
       setAllAssets((prev) => [...createdAssets, ...prev]);
       closeBulkModal();
       refreshFolderMap();
@@ -220,6 +231,7 @@ export default function AssetsPage() {
       setBulkError(err.response?.data?.error || 'Failed to publish assets.');
     } finally {
       setBulkSubmitting(false);
+      setBulkUploadProgress(null);
     }
   };
 
@@ -392,8 +404,9 @@ export default function AssetsPage() {
                   </p>
                 )}
               </label>
-              {formError && <p style={{ color: '#ba3737', fontSize: 11, margin: '0 0 8px' }}>{formError}</p>}
-              <button type="submit" disabled={submitting} style={{ ...s.primaryBtn, width: '100%', justifyContent: 'center', marginTop: 4 }}>
+              <UploadProgressBar percent={uploadProgress} />
+              {formError && <p style={{ color: '#ba3737', fontSize: 11, margin: '8px 0 0' }}>{formError}</p>}
+              <button type="submit" disabled={submitting} style={{ ...s.primaryBtn, width: '100%', justifyContent: 'center', marginTop: 10 }}>
                 {submitting ? 'Publishing…' : 'Publish asset'}
               </button>
             </form>
@@ -474,8 +487,9 @@ export default function AssetsPage() {
                   </p>
                 )}
               </label>
-              {editFormError && <p style={{ color: '#ba3737', fontSize: 11, margin: '0 0 8px' }}>{editFormError}</p>}
-              <button type="submit" disabled={editSubmitting} style={{ ...s.primaryBtn, width: '100%', justifyContent: 'center', marginTop: 4 }}>
+              <UploadProgressBar percent={editUploadProgress} />
+              {editFormError && <p style={{ color: '#ba3737', fontSize: 11, margin: '8px 0 0' }}>{editFormError}</p>}
+              <button type="submit" disabled={editSubmitting} style={{ ...s.primaryBtn, width: '100%', justifyContent: 'center', marginTop: 10 }}>
                 {editSubmitting ? 'Saving…' : 'Save changes'}
               </button>
             </form>
@@ -563,11 +577,12 @@ export default function AssetsPage() {
                 </div>
               )}
 
+              <UploadProgressBar percent={bulkUploadProgress} />
               {bulkError && <p style={{ color: '#ba3737', fontSize: 11, margin: '10px 0 0' }}>{bulkError}</p>}
               <button
                 type="submit"
                 disabled={bulkSubmitting || bulkFiles.length === 0}
-                style={{ ...s.primaryBtn, width: '100%', justifyContent: 'center', marginTop: 14 }}
+                style={{ ...s.primaryBtn, width: '100%', justifyContent: 'center', marginTop: 10 }}
               >
                 {bulkSubmitting
                   ? 'Publishing…'
@@ -649,6 +664,17 @@ function FolderPicker({ category, value, onChange, disabled }) {
 }
 
 /* ── Small components ──────────────────────────────────────── */
+function UploadProgressBar({ percent }) {
+  if (percent === null || percent === undefined) return null;
+  return (
+    <div style={s.progressWrap}>
+      <div style={s.progressTrack}>
+        <div style={{ ...s.progressFill, width: `${percent}%` }} />
+      </div>
+      <span style={s.progressLabel}>{percent < 100 ? `Uploading… ${percent}%` : 'Finishing up…'}</span>
+    </div>
+  );
+}
 function Spinner() {
   return (
     <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}>
@@ -724,6 +750,10 @@ const s = {
     cursor: 'pointer', display: 'inline-flex', gap: 7, alignItems: 'center',
   },
   optionalHint: { fontWeight: 400, color: '#9aa4ae', textTransform: 'none', letterSpacing: 0, marginLeft: 4 },
+  progressWrap: { margin: '10px 0 0' },
+  progressTrack: { height: 6, background: '#e5e9ed', borderRadius: 999, overflow: 'hidden' },
+  progressFill: { height: '100%', background: '#1b3a62', borderRadius: 999, transition: 'width 0.15s ease' },
+  progressLabel: { display: 'block', fontSize: 11, color: '#74808b', fontWeight: 500, margin: '5px 0 0' },
   folderTag: {
     display: 'inline-flex', alignItems: 'center', gap: 5,
     background: '#f1f4f7', color: '#4c5660', borderRadius: 5,

@@ -46,14 +46,16 @@ export const getAssets = (params = {}) =>
 export const getAsset = (id) =>
   api.get(`/assets/${id}`).then((r) => r.data);
 
-export const createAsset = (formData) =>
+export const createAsset = (formData, onUploadProgress) =>
   api.post('/assets', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
+    onUploadProgress,
   }).then((r) => r.data);
 
-export const updateAsset = (id, formData) =>
+export const updateAsset = (id, formData, onUploadProgress) =>
   api.put(`/assets/${id}`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
+    onUploadProgress,
   }).then((r) => r.data);
 
 export const deleteAsset = (id) =>
@@ -80,9 +82,10 @@ export const deleteFolder = (id) =>
   api.delete(`/folders/${id}`).then((r) => r.data);
 
 // ── Bulk asset upload (many files, shared category/folder, per-file title/keywords)
-export const createAssetsBulk = (formData) =>
+export const createAssetsBulk = (formData, onUploadProgress) =>
   api.post('/assets/bulk', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
+    onUploadProgress,
   }).then((r) => r.data);
 
 // ── Users ────────────────────────────────────────────────────────────────────
