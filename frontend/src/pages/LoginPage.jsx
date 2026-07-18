@@ -42,7 +42,7 @@ export default function LoginPage() {
       {/* Left brand panel — hidden on narrow screens, see index.css */}
       <section className="login-intro-panel" style={styles.intro}>
         <img
-          src="/inverted-logo.png"
+          src="/inverted-logo-white.png"
           alt="Inverted Energy"
           style={styles.logo}
         />
@@ -121,9 +121,6 @@ const styles = {
   logo: {
     width: 180,
     height: 'auto',
-    background: '#fff',
-    borderRadius: 4,
-    padding: '6px 9px',
   },
   eyebrow: {
     font: '500 10px "Satoshi", sans-serif',
